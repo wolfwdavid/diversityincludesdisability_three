@@ -24,3 +24,9 @@ Thumbs.db
 npm-debug.log*
 pnpm-debug.log*
 package-lock.json
+
+# local planning notes
+.planning/
+CLAUDE.md
+.claude/
+tasks/*.md

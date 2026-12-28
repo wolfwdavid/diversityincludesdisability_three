@@ -8,12 +8,14 @@
 	/** @type {HTMLDivElement | undefined} */
 	let messagesEl = $state();
 
-	const LOCAL = 'http://127.0.0.1:8080';
+	// Dev builds only: a published page must never probe the visitor's own machine.
+	const LOCAL = import.meta.env.DEV ? 'http://127.0.0.1:8080' : '';
 	let BASE = LOCAL;
 
-	// Discover API: try localhost, fall back to tunnel URL from GitHub.
+	// Discover API: try localhost (dev only), fall back to tunnel URL from GitHub.
 	async function loadConfig() {
 		try {
+			if (!LOCAL) throw new Error();
 			const r = await fetch(LOCAL + '/chat-config.json', { signal: AbortSignal.timeout(2000) });
 			if (!r.ok) throw new Error();
 		} catch {
@@ -38,6 +40,7 @@
 		messages = [...messages, { text: 'Thinking...', from: 'typing' }];
 		scrollDown();
 		try {
+			if (!BASE) throw new Error();
 			const r = await fetch(BASE + '/chat', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
